@@ -3,7 +3,7 @@
 One window that shows every Claude Code session open on your Mac, and tells you which ones
 **need you**, which are **still working** and which are **done**.
 
-![The board in Kanban view](docs/board-kanban.png)
+![The board in action: sessions finish, ask for input and move between columns](docs/session-board-demo.gif)
 
 ## Why
 

@@ -40,7 +40,7 @@ function renderBell() {
   const label = bellLabel();
   b.style.display = label ? "" : "none";
   b.textContent = label;
-  b.title = Notification.permission === "denied"
+  b.title = alertsSupported() && Notification.permission === "denied"
     ? "Chrome blocks alerts for this page: click the icon left of the address, then allow Notifications"
     : "A desktop alert each time a Claude tab finishes. Click to turn on or off";
 }
