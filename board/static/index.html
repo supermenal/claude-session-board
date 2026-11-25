@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Session Board</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div class="filters" id="filters"></div>
+    <button class="act primary newtab" data-new-tab title="Opens a new iTerm tab and starts Claude">🤖 <span id="newtab-label">New Claude tab</span></button>
+    <button class="act bell" id="bell" data-notify></button>
+    <span class="updated" id="updated"></span>
+  </div>
+</header>
+<main id="board"><div class="empty">Loading your sessions...</div></main>
+<div id="toast"></div>
+<script src="/app.js"></script>
+<script src="/icons.js"></script>
+<script src="/views.js"></script>
+<script src="/header.js"></script>
+<script src="/notify.js"></script>
+<script src="/dnd.js"></script>
+</body>
+</html>

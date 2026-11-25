@@ -1,0 +1,39 @@
+{
+  "new_tab": { "label": "New Claude tab", "folder": "~" },
+  "projects": [
+    {
+      "name": "Website",
+      "hint": "landing pages, SEO, site copy and A/B tests",
+      "cwd": ["~/website"],
+      "area": "work",
+      "icon": "🌐",
+      "color": "#7c3aed"
+    },
+    {
+      "name": "Reporting",
+      "hint": "weekly numbers, dashboards, SQL and spreadsheets",
+      "cwd": ["~/reporting", "~/dashboards"],
+      "area": "work",
+      "icon": "📊",
+      "color": "#0e7490"
+    },
+    {
+      "name": "Google Ads",
+      "hint": "campaigns, keywords, bids and budgets",
+      "cwd": [],
+      "area": "work",
+      "logo": "google",
+      "color": "#e0e7ff",
+      "ink": "#1e1b4b"
+    },
+    {
+      "name": "Personal",
+      "hint": "anything that is not work",
+      "cwd": [],
+      "area": "personal",
+      "icon": "🏡",
+      "color": "#be185d"
+    }
+  ],
+  "private_projects": ["Personal"]
+}

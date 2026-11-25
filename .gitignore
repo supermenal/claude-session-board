@@ -1,0 +1,23 @@
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+*.token
+**/credentials*.json
+
+# Runtime / OS
+__pycache__/
+node_modules/
+*.log
+.DS_Store
+
+# Regenerable / large data — keep local, never commit
+*.pkl
+*.parquet
+data/
+*_pull/
+__pycache__/
+
+# Your own settings live in ~/.claude/session-board/projects.json, never here
+projects.json
