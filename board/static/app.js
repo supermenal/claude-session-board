@@ -3,11 +3,12 @@
 const POLL_MS = 3000;
 const REDRAW_AGES_MS = 60000;
 const HOLD_MAX_MS = 15000;
+const LATE_AFTER_S = 30;
 const STATES = ["needs_you", "running", "done", "parked"];
 const AREAS = [["work", "Work"], ["personal", "Personal"]];
 
 const S = {
-  data: null, lastJson: "", paused: false, holding: false, renderedAt: 0, openMenu: null,
+  data: null, lastJson: "", paused: 0, holding: 0, selectAt: 0, renderedAt: 0, openMenu: null,
   view: new URLSearchParams(location.search).get("view") || pref("sb-view", "projects"),
   area: pref("sb-area", "all"),
   projectFilter: new Set(readList("sb-projects")),
@@ -88,12 +89,25 @@ function counts() {
   return c;
 }
 
-function isHeld() {
-  return S.holding && Date.now() - S.holding < HOLD_MAX_MS;   // a lost mouseup never freezes the board
+// A drag, a pressed card or a project dropdown holds redraws so nothing jumps under your mouse.
+// Every hold expires: a lost mouseup, a drag that never ends or a dropdown left focused
+// must never freeze the board.
+function onHold() {
+  const recent = t => t && Date.now() - t < HOLD_MAX_MS;
+  const selectFocused = document.activeElement && document.activeElement.tagName === "SELECT";
+  return recent(S.paused) || recent(S.holding) || (selectFocused && recent(S.selectAt));
+}
+
+// "updated" always tells the age of what is on screen, and turns red once it is old.
+function showUpdated() {
+  if (!S.data) return;
+  const el = document.getElementById("updated");
+  el.textContent = "updated " + ago(S.data.generated_at);
+  el.classList.toggle("late", Date.now() / 1000 - S.data.generated_at > LATE_AFTER_S);
 }
 
 function render() {
-  if (!S.data || S.paused || isHeld()) return;
+  if (!S.data || onHold()) return;
   S.renderedAt = Date.now();
   renderHeader();
   let html = S.data.error ? `<div class="err">${esc(S.data.error)}</div>` : "";
@@ -102,8 +116,7 @@ function render() {
 }
 
 async function poll() {
-  if (S.paused || isHeld()) return;
-  if (document.activeElement && document.activeElement.tagName === "SELECT") return;
+  if (onHold()) return showUpdated();
   try {
     const r = await fetch("/api/state", { cache: "no-store" });
     const txt = await r.text();
@@ -112,7 +125,7 @@ async function poll() {
     // Redraw only when something real changed (the timestamp changes every poll), or once a minute for the ages.
     const key = txt.replace(/"generated_at": [0-9.]+/, "");
     if (key !== S.lastJson || Date.now() - S.renderedAt > REDRAW_AGES_MS) { S.lastJson = key; render(); }
-    else document.getElementById("updated").textContent = "updated " + ago(S.data.generated_at);
+    else showUpdated();
   } catch (e) {
     S.lastJson = "";
     document.getElementById("board").innerHTML =
@@ -140,12 +153,18 @@ function onClick(e) {
 }
 
 function onChange(e) {
-  if (e.target.dataset.move) act("move", { session_id: e.target.dataset.move, project: e.target.value });
+  if (!e.target.dataset.move) return;
+  e.target.blur();   // a focused dropdown holds redraws; let go of it once you picked
+  act("move", { session_id: e.target.dataset.move, project: e.target.value });
 }
 
 window.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", onClick);
   document.addEventListener("change", onChange);
+  document.addEventListener("focusin", e => { if (e.target.tagName === "SELECT") S.selectAt = Date.now(); });
+  // Chrome slows timers in a window hidden behind iTerm: refresh the moment you look at it.
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
+  window.addEventListener("focus", poll);
   poll();
   setInterval(poll, POLL_MS);
 });

@@ -68,22 +68,25 @@ async function finish(dropped) {
   const el = D.el, from = D.from, kind = D.kind;
   D.el = null;
   S.holding = 0;
-  highlight(null);
-  el.classList.remove("dragging");
-  const list = dropped ? listFor(el, kind) : null;
-  if (list) {
-    const to = list.dataset.col, fromCol = from.dataset.col;
-    let ok = true;
-    if (to && fromCol && to !== fromCol) {
-      ok = await columnMove(el.dataset.id, fromCol, to, el.dataset.title || "this session");
+  try {
+    highlight(null);
+    el.classList.remove("dragging");
+    const list = dropped ? listFor(el, kind) : null;
+    if (list) {
+      const to = list.dataset.col, fromCol = from.dataset.col;
+      let ok = true;
+      if (to && fromCol && to !== fromCol) {
+        ok = await columnMove(el.dataset.id, fromCol, to, el.dataset.title || "this session");
+      }
+      if (ok && kind === "project") await api("rank", { kind: "projects", ids: idsIn(list) });
+      // Save every visible card in screen order, so project rank flows into the kanban and back.
+      if (ok) await api("rank", { kind: "sessions", ids: mergeOrder([...document.querySelectorAll('#board [data-dnd="session"]')].map(c => c.dataset.id)) });
     }
-    if (ok && kind === "project") await api("rank", { kind: "projects", ids: idsIn(list) });
-    // Save every visible card in screen order, so project rank flows into the kanban and back.
-    if (ok) await api("rank", { kind: "sessions", ids: mergeOrder([...document.querySelectorAll('#board [data-dnd="session"]')].map(c => c.dataset.id)) });
+  } finally {   // whatever happens, the board starts refreshing again
+    S.paused = 0;
+    S.lastJson = "";
+    poll();
   }
-  S.paused = false;
-  S.lastJson = "";
-  poll();
 }
 
 document.addEventListener("dragstart", e => {
@@ -91,7 +94,7 @@ document.addEventListener("dragstart", e => {
   if (!el || e.target !== el) return;
   D.el = el; D.kind = el.dataset.dnd; D.from = listFor(el.parentElement, D.kind);
   if (!D.from) { D.el = null; return; }
-  S.paused = true;
+  S.paused = Date.now();
   e.dataTransfer.effectAllowed = "move";
   e.dataTransfer.setData("text/plain", el.dataset.id);
   requestAnimationFrame(() => el.classList.add("dragging"));

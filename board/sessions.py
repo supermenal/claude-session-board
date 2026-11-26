@@ -5,6 +5,7 @@ sessions). Each session is enriched from its transcript: the AI title, the last
 prompt, the first line of the last answer (a leading "TLDR:" is stripped),
 and any "You need to:" line.
 """
+import glob
 import json
 import os
 import subprocess
@@ -17,6 +18,8 @@ AGENTS_TIMEOUT_S = 20
 NEEDS_YOU_MARKER = "you need to:"
 RUNNING_STATUSES = {"busy", "shell"}
 WAITING_STATUSES = {"waiting", "blocked", "permission", "needs_input", "asking"}
+NEW_TAB_TITLE = "New session"
+NEW_TAB_ACTION = "Write your first message"
 
 _transcript_cache = {}
 
@@ -43,8 +46,17 @@ def tty_of(pid):
 
 
 def transcript_path(cwd, session_id):
+    """Claude's transcript file for a session.
+
+    Claude names the folder after the session's working folder. Folders with spaces or
+    symbols get a name we do not guess, so fall back to finding the file by its unique id.
+    """
     slug = cwd.replace("/", "-").replace(".", "-")
-    return os.path.join(TRANSCRIPTS_ROOT, slug, f"{session_id}.jsonl")
+    path = os.path.join(TRANSCRIPTS_ROOT, slug, f"{session_id}.jsonl")
+    if os.path.exists(path):
+        return path
+    found = glob.glob(os.path.join(TRANSCRIPTS_ROOT, "*", f"{session_id}.jsonl"))
+    return found[0] if found else path
 
 
 def _read_tail_lines(path):
@@ -121,7 +133,7 @@ def summarise_transcript(cwd, session_id):
     path = transcript_path(cwd, session_id)
     if not os.path.exists(path):
         return {"title": None, "last_prompt": None, "last_text": None,
-                "open_question": False, "last_active": None}
+                "open_question": False, "last_message_at": None, "last_active": None}
     stat = os.stat(path)
     cached = _transcript_cache.get(path)
     if cached and cached[0] == stat.st_size:
@@ -153,6 +165,8 @@ def derive_state(status, info):
     """Map Claude's status + the last answer to running / needs_you / done."""
     if status in RUNNING_STATUSES:
         return "running", None
+    if info.get("last_message_at") is None:   # a tab you just opened: Claude waits for you
+        return "needs_you", NEW_TAB_ACTION
     if status in WAITING_STATUSES:
         return "needs_you", "Claude is waiting for your answer or permission"
     if info.get("open_question"):
@@ -167,6 +181,7 @@ def describe(session):
     """Build the card row for one live session."""
     info = summarise_transcript(session["cwd"], session["sessionId"])
     state, action = derive_state(session.get("status"), info)
+    is_new = info.get("last_message_at") is None
     return {
         "session_id": session["sessionId"],
         "pid": int(session["pid"]),
@@ -175,7 +190,8 @@ def describe(session):
         "status": session.get("status"),
         "state": state,
         "action": action,
-        "title": info["title"] or session.get("name") or "Untitled session",
+        "title": info["title"] or (NEW_TAB_TITLE if is_new else session.get("name") or "Untitled session"),
+        "is_new": is_new,
         "last_prompt": (info["last_prompt"] or "")[:300],
         "tldr": _clean_line(info["last_text"])[:300],
         "last_active": info["last_active"] or int(session.get("startedAt", 0)) / 1000,

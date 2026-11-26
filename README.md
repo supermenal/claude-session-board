@@ -52,7 +52,7 @@ To get alerts, click **Alerts off** in the header and allow notifications.
 ## How a card picks its column
 
 - **Running**: Claude is working.
-- **Needs you**: Claude stopped and is waiting for you (a permission prompt or a question it asked).
+- **Needs you**: Claude stopped and is waiting for you (a permission prompt, a question it asked, or a tab you just opened and have not typed in yet).
 - **Done**: Claude finished and asked nothing. It shows NEW until you have looked at it.
 - **Parked**: you closed the tab with Park, or the tab closed (restart, iTerm quit).
 

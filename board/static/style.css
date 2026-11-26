@@ -21,6 +21,7 @@ header { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 1
 .bell { font-size: 13px; padding: 5px 10px; border-radius: 8px; }
 .newtab { font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 8px; }
 .updated { margin-left: auto; color: var(--muted); font-size: 12px; }
+.updated.late { color: var(--need-t); font-weight: 700; }
 .hint { color: var(--muted); font-size: 12px; }
 
 main { padding: 4px 16px 48px; }

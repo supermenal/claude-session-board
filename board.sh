@@ -17,6 +17,9 @@ has_app() {   # has_app <name> <bundle id>
 }
 
 if ! is_up; then
+  # Started from inside a Claude tab, the server would inherit that session's variables
+  # (its messaging token, "child session" marker). The board is its own process: drop them.
+  for v in $(compgen -e | grep -E '^CLAUDE'); do unset "$v"; done
   # Launched from the Dock, PATH lacks ~/.local/bin, where `claude` lives.
   export PATH="$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
   nohup python3 "$DIR/board/server.py" >>"$STATE/server.out" 2>&1 &

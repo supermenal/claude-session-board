@@ -55,7 +55,7 @@ function renderHeader() {
     stateDropdown(c) + projectDropdown();
   const need = (S.data.sessions || []).filter(s => s.state === "needs_you").length;
   document.title = need ? `(${need}) Claude Code Session Board` : "Claude Code Session Board";
-  document.getElementById("updated").textContent = "updated " + ago(S.data.generated_at);
+  showUpdated();
   document.getElementById("newtab-label").textContent = S.data.new_tab_label || "New Claude tab";
   renderBell();
 }

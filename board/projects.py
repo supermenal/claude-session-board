@@ -159,6 +159,8 @@ def project_for(config, row):
         return by_cwd
     if not config["projects"]:
         return folder_project(row["cwd"])
+    if row.get("is_new"):
+        return PENDING   # nothing to sort on before your first message
     cached = store.load("classify-cache.json").get(row["session_id"])
     if cached and cached.get("title") == row["title"]:
         return cached["project"]
