@@ -9,7 +9,7 @@ import threading
 import time
 import zlib
 
-from board import closed, iterm, projects, seen, sessions, store
+from board import closed, iterm, projects, seen, sessions, store, tabnames
 
 REFRESH_EVERY_S = 3
 STALE_AFTER_DAYS = 3
@@ -138,6 +138,7 @@ def build():
             time.time() - row["last_active"] > STALE_AFTER_DAYS * 86400
         )
         rows.append(row)
+    tabnames.apply(rows)   # your iTerm2 tab names, after the project sort used Claude's titles
     front_tty = iterm.focused_tty()
     marks = _mark_focused_tab(rows, seen.load(), front_tty)
     for row in rows:
