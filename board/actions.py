@@ -6,7 +6,7 @@ import signal
 import subprocess
 import time
 
-from board import iterm, projects, seen, snapshot, store
+from board import closed, iterm, projects, seen, snapshot, store
 
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 EXIT_WAIT_S = 6
@@ -55,21 +55,39 @@ def _stop_claude(pid):
         raise ActionError("Claude did not exit, tab left open")
 
 
-def park(body):
+def _closable(body, verb):
     row = _require_live(body.get("session_id"))
     if row["auto_state"] == "running":
-        raise ActionError("Still working, park it once it is done")
+        raise ActionError(f"Still working, {verb} it once it is done")
+    return row
+
+
+def _close_tab(row):
+    _stop_claude(row["pid"])
+    if row["tty"]:
+        iterm.close(row["tty"])
+
+
+def park(body):
+    row = _closable(body, "park")
     entry = {
         "session_id": row["session_id"], "cwd": row["cwd"], "title": row["title"],
         "project": row["project"], "note": row["action"] or row["tldr"],
         "state_when_parked": row["state"], "parked_at": time.time(),
     }
     store.update("parked.json", lambda p: {**p, row["session_id"]: entry})
-    _stop_claude(row["pid"])
-    if row["tty"]:
-        iterm.close(row["tty"])
+    _close_tab(row)
     store.log(f"parked {row['session_id']} ({row['title']})")
     return "Parked"
+
+
+def delete(body):
+    """Close the tab and leave no card. The conversation stays in claude --resume."""
+    row = _closable(body, "delete")
+    closed.mark_deleted(row["session_id"])
+    _close_tab(row)
+    store.log(f"deleted {row['session_id']} ({row['title']})")
+    return "Deleted (still in claude --resume)"
 
 
 def resume(body):
@@ -110,7 +128,7 @@ def forget(body):
     if _require_id(session_id) not in parked:
         raise ActionError("Not in the parked list")
     store.update("parked.json", lambda p: {k: v for k, v in p.items() if k != session_id})
-    return "Removed (still listed in claude --resume)"
+    return "Deleted (still in claude --resume)"
 
 
 def move(body):
@@ -195,6 +213,6 @@ def keep_new(body):
     return "Back to New. It stays New until you click ✓ Checked"
 
 
-ACTIONS = {"go": go, "park": park, "resume": resume, "forget": forget, "move": move,
+ACTIONS = {"go": go, "park": park, "delete": delete, "resume": resume, "forget": forget, "move": move,
            "rank": rank, "set_state": set_state, "new_tab": new_tab,
            "mark_checked": mark_checked, "keep_new": keep_new}

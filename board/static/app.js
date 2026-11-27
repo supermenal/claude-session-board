@@ -139,10 +139,8 @@ function onClick(e) {
   if (onHeaderClick(t)) return;
   if (t.closest("[data-notify]")) return toggleAlerts();
   if (t.closest("[data-new-tab]")) return act("new_tab", {});
-  if (t.dataset.park) {
-    if (confirm(`Park "${t.dataset.title}"?\n\nThe tab closes. Resume reopens the same conversation.`)) act("park", { session_id: t.dataset.park });
-    return;
-  }
+  if (t.dataset.park) return act("park", { session_id: t.dataset.park });
+  if (t.dataset.delete) return act("delete", { session_id: t.dataset.delete });
   if (t.dataset.keepNew) return act("keep_new", { session_id: t.dataset.keepNew });
   if (t.dataset.check) return act("mark_checked", { session_id: t.dataset.check });
   if (t.dataset.setState) return act("set_state", { session_id: t.dataset.sid, state: t.dataset.setState });

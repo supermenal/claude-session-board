@@ -18,6 +18,7 @@ what to do next.
 - **One click to jump**: Go to tab brings that iTerm tab to the front.
 - **New until you look**: a finished card says NEW until you open its tab or click Checked, then it fades.
 - **Park**: closes a tab you are not using and keeps a card. Resume reopens the same conversation.
+- **Delete**: closes the tab and leaves no card, in one click (from any column but Running).
 - **Your names win**: rename a tab in iTerm (double-click its title) and the card takes that name, even after Park and Resume.
 - **Alerts** (optional): a Mac notification when a session finishes or needs you.
 - **Safe across restarts**: when you restart your Mac, every open session lands in Parked, ready to resume.

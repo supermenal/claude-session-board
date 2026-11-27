@@ -46,13 +46,16 @@ function buttons(s, withSelect) {
   const id = esc(s.session_id);
   if (s.state === "parked") {
     return `<button class="act primary" data-resume="${id}">Resume</button>
-      <button class="act" data-forget="${id}">Remove</button>`;
+      <button class="act" data-forget="${id}" title="Take the card off the board">Delete</button>`;
   }
   let html = `<button class="act primary" data-go="${id}">Go to tab</button>`;
   if (s.state === "done" && !s.checked) html += `<button class="act" data-check="${id}" title="Mark as checked without opening the tab">✓ Checked</button>`;
   if (s.state === "needs_you") html += `<button class="act to-done" data-set-state="done" data-sid="${id}">✓ Mark done</button>`;
   if (s.state === "done") html += `<button class="act to-need" data-set-state="needs_you" data-sid="${id}">Needs me</button>`;
-  if (s.auto_state !== "running") html += `<button class="act" data-park="${id}" data-title="${esc(s.title)}">Park</button>`;
+  if (s.auto_state !== "running") {
+    html += `<button class="act" data-park="${id}" title="Close the tab, keep a card to resume">Park</button>`;
+    html += `<button class="act" data-delete="${id}" title="Close the tab, no card left">Delete</button>`;
+  }
   return html + (withSelect ? moveSelect(s) : "");
 }
 

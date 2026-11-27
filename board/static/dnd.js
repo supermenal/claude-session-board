@@ -47,11 +47,8 @@ function mergeOrder(visibleNew) {
   return merged.concat(visibleNew.slice(i));
 }
 
-async function columnMove(id, from, to, title) {
-  if (to === "parked") {
-    if (!confirm(`Park "${title}"?\n\nThe tab closes. Resume reopens the same conversation.`)) return false;
-    return (await act("park", { session_id: id })).ok;
-  }
+async function columnMove(id, from, to) {
+  if (to === "parked") return (await act("park", { session_id: id })).ok;
   if (from === "parked") return (await act("resume", { session_id: id })).ok;
   return (await act("set_state", { session_id: id, state: to })).ok;
 }
@@ -76,7 +73,7 @@ async function finish(dropped) {
       const to = list.dataset.col, fromCol = from.dataset.col;
       let ok = true;
       if (to && fromCol && to !== fromCol) {
-        ok = await columnMove(el.dataset.id, fromCol, to, el.dataset.title || "this session");
+        ok = await columnMove(el.dataset.id, fromCol, to);
       }
       if (ok && kind === "project") await api("rank", { kind: "projects", ids: idsIn(list) });
       // Save every visible card in screen order, so project rank flows into the kanban and back.
