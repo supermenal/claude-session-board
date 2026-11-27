@@ -20,6 +20,8 @@ what to do next.
 - **Park**: closes a tab you are not using and keeps a card. Resume reopens the same conversation.
 - **Delete**: closes the tab and leaves no card, in one click (from any column but Running).
 - **Your names win**: rename a tab in iTerm (double-click its title) and the card takes that name, even after Park and Resume.
+- **Your week**: a strip shows which projects used the most of your Claude week, in %. Click it
+  for the biggest tabs and the split by model.
 - **Alerts** (optional): a Mac notification when a session finishes or needs you.
 - **Safe across restarts**: when you restart your Mac, every open session lands in Parked, ready to resume.
 - **Two views**: Kanban (above) or one card per project (below). Drag cards to rank them.
@@ -81,6 +83,17 @@ those folders are sorted by their title, using Claude Haiku through your own Cla
 tiny amount of usage). Projects listed in `private_projects` show their sessions as
 "Private session" on screen. `new_tab` sets the label and the start folder of the
 New Claude tab button.
+
+## Show your weekly limit (optional)
+
+The week strip can also show how much of your weekly limit you have used, and start the week
+when your limit resets. Claude Code only tells this to your status line, so ask Claude Code:
+
+> Add this line to my status line script, right after it reads its input into `input`:
+> `echo "$input" | ~/claude-session-board/board/limits-tap.sh`
+
+Without it, the strip still shows the split, counted from Wednesday 12:00. The split is an
+estimate from API prices per model: Anthropic does not publish how the weekly limit counts.
 
 ## Privacy
 

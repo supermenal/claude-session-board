@@ -9,7 +9,7 @@ import threading
 import time
 import zlib
 
-from board import closed, iterm, projects, seen, sessions, store, tabnames
+from board import closed, iterm, projects, seen, sessions, store, tabnames, usage
 
 REFRESH_EVERY_S = 3
 STALE_AFTER_DAYS = 3
@@ -30,6 +30,7 @@ _rows_by_id = {}
 _ticket = 0
 _stored_ticket = 0
 _lock = threading.Lock()
+_usage_error = None
 
 
 def _meta(config, name):
@@ -120,6 +121,24 @@ def _masked(row, private):
     return {**row, "title": PRIVATE_TEXT, "tldr": "", "last_prompt": "", "action": None, "note": ""}
 
 
+def _project_by_folder(config, cwd):
+    if not config["projects"]:
+        return projects.folder_project(cwd)
+    return projects._match_cwd(config, cwd) or projects.UNSORTED
+
+
+def _usage(config, rows, private):
+    """The week's split by project and tab. A failure here never blanks the board."""
+    global _usage_error
+    try:
+        return usage.summary(config, {r["session_id"]: r for r in rows}, private, _meta, _project_by_folder)
+    except Exception as exc:  # noqa: BLE001 - shown on the page, logged once per distinct error
+        if repr(exc) != _usage_error:
+            _usage_error = repr(exc)
+            store.log(f"usage failed: {exc!r}")
+        return {"error": "Usage could not be read"}
+
+
 def build():
     config = projects.load_config()
     private = set(config.get("private_projects", []))
@@ -158,6 +177,7 @@ def build():
         "project_names": projects.project_names(config, [r["project"] for r in rows]),
         "new_tab_label": projects.new_tab_settings(config)["label"],
         "stale_days": STALE_AFTER_DAYS,
+        "usage": _usage(config, rows, private),
         "error": None,
     }
     return snapshot, {r["session_id"]: r for r in rows}

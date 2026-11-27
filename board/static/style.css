@@ -141,3 +141,21 @@ button.seen:hover { color: var(--ink); border-color: var(--line); background: va
 .dot { width: 11px; height: 11px; border-radius: 50%; flex: none; }
 .dot.needs_you { background: var(--need); } .dot.running { background: var(--run); }
 .dot.done { background: var(--done); } .dot.parked { background: var(--park); }
+
+/* Usage strip: the week's limit and which projects used it */
+#usage:empty { display: none; }
+#usage .ddbtn { flex-wrap: wrap; row-gap: 4px; font-weight: 500; }
+.ulimit { font-weight: 750; }
+.ulimit.hot { color: var(--need-t); }
+.ubar { display: inline-flex; width: 140px; height: 10px; border-radius: 999px; overflow: hidden; background: var(--lane); }
+.ubar span { display: block; height: 100%; }
+.uname { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.uname b { font-weight: 750; }
+.umore, .ureset { color: var(--muted); font-size: 12px; }
+.uhead { padding: 6px 8px 4px; color: var(--muted); font-size: 12px; font-weight: 650; }
+.urow { width: 100%; min-width: 420px; }
+.urow .utitle { overflow: hidden; text-overflow: ellipsis; max-width: 320px; }
+.urow.closed { cursor: default; opacity: .65; }
+.urow.closed:hover { background: transparent; }
+.unote { padding: 4px 8px; color: var(--muted); font-size: 12px; white-space: normal; max-width: 460px; }
+@media (max-width: 640px) { .urow { min-width: 0; } .ubar { width: 90px; } }

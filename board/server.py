@@ -20,7 +20,7 @@ ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 MAX_BODY = 50_000
 NO_REFRESH = {"go", "new_tab"}  # these change nothing on the board
-STATIC_FILES = {"style.css", "app.js", "views.js", "header.js", "notify.js", "dnd.js", "icons.js"}
+STATIC_FILES = {"style.css", "app.js", "views.js", "header.js", "usage.js", "notify.js", "dnd.js", "icons.js"}
 STATIC_TYPES = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8",
                 "js": "text/javascript; charset=utf-8"}
 

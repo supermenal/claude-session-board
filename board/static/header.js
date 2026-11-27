@@ -56,6 +56,7 @@ function renderHeader() {
   const need = (S.data.sessions || []).filter(s => s.state === "needs_you").length;
   document.title = need ? `(${need}) Claude Code Session Board` : "Claude Code Session Board";
   showUpdated();
+  renderUsage();
   document.getElementById("newtab-label").textContent = S.data.new_tab_label || "New Claude tab";
   renderBell();
 }
