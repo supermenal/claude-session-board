@@ -118,7 +118,7 @@ def _mark_focused_tab(rows, marks, tty):
 def _masked(row, private):
     if row.get("project") not in private:
         return row
-    return {**row, "title": PRIVATE_TEXT, "tldr": "", "last_prompt": "", "action": None, "note": ""}
+    return {**row, "title": PRIVATE_TEXT, "claude_title": None, "tldr": "", "last_prompt": "", "action": None, "note": ""}
 
 
 def _project_by_folder(config, cwd):

@@ -16,6 +16,7 @@ what to do next.
 
 - **Four columns**: red Needs you, blue Running, green Done, grey Parked. Cards move by themselves.
 - **One click to jump**: Go to tab brings that iTerm tab to the front.
+- **Search**: press Cmd+F (or /) and type a few letters of a tab's name, project or last message. Enter goes to the tab, or resumes it if it is parked.
 - **New until you look**: a finished card says NEW until you open its tab or click Checked, then it fades.
 - **Park**: closes a tab you are not using and keeps a card. Resume reopens the same conversation.
 - **Delete**: closes the tab and leaves no card, in one click (from any column but Running).

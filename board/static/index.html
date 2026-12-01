@@ -10,6 +10,12 @@
 <header>
   <div class="bar">
     <div class="filters" id="filters"></div>
+    <div class="search" id="search">
+      <svg class="sicon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l3.5 3.5"/></svg>
+      <input id="search-input" type="search" placeholder="Search tabs" autocomplete="off" spellcheck="false" aria-label="Search tabs">
+      <kbd>⌘F</kbd>
+      <div id="search-results"></div>
+    </div>
     <button class="act primary newtab" data-new-tab title="Opens a new iTerm tab and starts Claude">🤖 <span id="newtab-label">New Claude tab</span></button>
     <button class="act bell" id="bell" data-notify></button>
     <span class="updated" id="updated"></span>
@@ -23,6 +29,7 @@
 <script src="/views.js"></script>
 <script src="/header.js"></script>
 <script src="/usage.js"></script>
+<script src="/search.js"></script>
 <script src="/notify.js"></script>
 <script src="/dnd.js"></script>
 </body>

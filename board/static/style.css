@@ -159,3 +159,30 @@ button.seen:hover { color: var(--ink); border-color: var(--line); background: va
 .urow.closed:hover { background: transparent; }
 .unote { padding: 4px 8px; color: var(--muted); font-size: 12px; white-space: normal; max-width: 460px; }
 @media (max-width: 640px) { .urow { min-width: 0; } .ubar { width: 90px; } }
+
+/* Search: type, then Enter goes to the tab */
+.search { position: relative; display: flex; align-items: center; }
+.search .sicon { position: absolute; left: 9px; width: 15px; height: 15px; fill: none; stroke: var(--muted);
+  stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.search input { font: inherit; width: 240px; min-height: 32px; padding: 4px 40px 4px 30px; color: var(--ink);
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px; outline: none; }
+.search input:hover { border-color: var(--muted); }
+.search input:focus { border-color: var(--run); box-shadow: 0 0 0 3px color-mix(in srgb, var(--run) 25%, transparent); }
+.search input::-webkit-search-cancel-button { display: none; }
+.search kbd { position: absolute; right: 8px; font: 11px/1 inherit; color: var(--muted); border: 1px solid var(--line);
+  border-radius: 4px; padding: 3px 5px; pointer-events: none; }
+.search input:not(:placeholder-shown) ~ kbd, .search input:focus ~ kbd { display: none; }
+.smenu { width: min(580px, calc(100vw - 32px)); }
+.sres { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start;
+  white-space: normal; width: 100%; padding: 8px; }
+.sres .spill { margin-top: 2px; }
+.sres.on { background: var(--lane); font-weight: inherit; box-shadow: inset 3px 0 0 var(--run); }
+.stext { display: grid; gap: 4px; min-width: 0; }
+.stext .stitle { overflow-wrap: anywhere; }
+.ssub { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.ssnip { color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.sact { color: var(--muted); font-size: 12px; white-space: nowrap; margin-top: 2px; }
+.sres.on .sact { color: var(--ink); font-weight: 650; }
+mark { background: #bfdbfe; color: inherit; border-radius: 3px; padding: 0 1px; }
+@media (prefers-color-scheme: dark) { mark { background: #1e3a8a; } }
+@media (max-width: 640px) { .search { flex: 1 1 100%; } .search input { width: 100%; } .sact { display: none; } }

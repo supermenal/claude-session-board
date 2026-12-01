@@ -57,6 +57,7 @@ function renderHeader() {
   document.title = need ? `(${need}) Claude Code Session Board` : "Claude Code Session Board";
   showUpdated();
   renderUsage();
+  renderSearch();
   document.getElementById("newtab-label").textContent = S.data.new_tab_label || "New Claude tab";
   renderBell();
 }
