@@ -118,8 +118,15 @@ document.addEventListener("dragend", () => {
   if (D.el) finish(false);
 });
 
-// Hold redraws from the moment a card is pressed, so a refresh cannot swap it out mid-grab.
+// Hold redraws from the moment anything is pressed, so a refresh cannot swap a card out
+// mid-grab or a button out mid-click. Clicking the board while iTerm2 is in front refreshes it,
+// and that redraw used to land between press and release and swallow the click on Go to tab.
+// A dropdown list is left out: its own focus hold covers it.
 document.addEventListener("mousedown", e => {
-  if (e.target.closest && e.target.closest("[data-dnd]") && !e.target.closest("button, select")) S.holding = Date.now();
+  if (e.button === 0 && e.target.closest && !e.target.closest("select")) S.holding = Date.now();
 });
-document.addEventListener("mouseup", () => { if (!D.el) S.holding = 0; });
+document.addEventListener("mouseup", () => {
+  if (D.el) return;
+  S.holding = 0;
+  if (S.missed) setTimeout(render, 0);   // after the click has landed
+});

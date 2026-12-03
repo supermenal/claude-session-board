@@ -5,6 +5,7 @@ Claude process. Inputs are validated by the caller; values are passed to
 AppleScript as arguments, never pasted into the script text.
 """
 import subprocess
+import threading
 import time
 
 from board import store
@@ -14,21 +15,33 @@ FOCUS_TIMEOUT_S = 3
 NAMES_EVERY_S = 10
 NAME_SEP = "\x1f"   # a character no tab name contains
 
+# Windows are found by id, never by position: their order changes as you switch between them,
+# and a lookup by position then lands on the wrong window or fails ("Invalid index").
+# iTerm2 comes to the front first, then the window, tab and pane are picked, and the script
+# checks the right tab really is in front before saying ok (macOS sometimes ignores the first try).
 FIND_AND_SELECT = '''
 on run argv
   set wanted to item 1 of argv
   tell application "iTerm2"
-    repeat with w in windows
-      repeat with t in tabs of w
-        repeat with s in sessions of t
-          if tty of s is wanted then
+    set winIds to id of every window
+    repeat with k from 1 to count of winIds
+      set w to window id (item k of winIds)
+      set ttys to tty of every session of every tab of w
+      repeat with i from 1 to count of ttys
+        if (item i of ttys) contains wanted then
+          set t to tab i of w
+          repeat with attempt from 1 to 4
+            activate
             tell w to select
             tell t to select
-            tell s to select
-            activate
-            return "ok"
-          end if
-        end repeat
+            repeat with s in sessions of t
+              if tty of s is wanted then tell s to select
+            end repeat
+            delay 0.1
+            if frontmost and (id of current window) is (id of w) and (tty of current session of current window) is wanted then return "ok " & attempt
+          end repeat
+          return "unsure"
+        end if
       end repeat
     end repeat
   end tell
@@ -40,7 +53,9 @@ FIND_AND_CLOSE = '''
 on run argv
   set wanted to item 1 of argv
   tell application "iTerm2"
-    repeat with w in windows
+    set winIds to id of every window
+    repeat with k from 1 to count of winIds
+      set w to window id (item k of winIds)
       repeat with t in tabs of w
         repeat with s in sessions of t
           if tty of s is wanted then
@@ -87,7 +102,9 @@ if application "iTerm2" is not running then return ""
 set sep to character id 31
 tell application "iTerm2"
   set out to ""
-  repeat with w in windows
+  set winIds to id of every window
+  repeat with k from 1 to count of winIds
+    set w to window id (item k of winIds)
     repeat with t in tabs of w
       repeat with s in sessions of t
         tell s to set custom to (variable named "tab.titleOverride")
@@ -99,6 +116,7 @@ tell application "iTerm2"
 end tell
 '''
 _last_focus_error = None
+_focus_lock = threading.Lock()   # two quick clicks on Go to tab run one after the other, never interleaved
 _names = {"asked_at": 0, "value": None, "error": None}
 
 
@@ -162,7 +180,17 @@ def tab_names():
 
 
 def focus(tty):
-    return _run(FIND_AND_SELECT, tty) == "ok"
+    """Bring the tab on this tty to the front. True once it is checked to be in front."""
+    with _focus_lock:
+        answer = _run(FIND_AND_SELECT, tty)
+    if answer == "missing":
+        return False
+    tries = answer.split()[-1]
+    if answer == "unsure":
+        store.log(f"go: picked {tty} but could not confirm it came to the front after 4 tries")
+    elif tries != "1":
+        store.log(f"go: {tty} came to the front on try {tries}")
+    return True
 
 
 def close(tty):

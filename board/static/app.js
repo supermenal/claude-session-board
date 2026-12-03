@@ -8,7 +8,7 @@ const STATES = ["needs_you", "running", "done", "parked"];
 const AREAS = [["work", "Work"], ["personal", "Personal"]];
 
 const S = {
-  data: null, lastJson: "", paused: 0, holding: 0, selectAt: 0, renderedAt: 0, openMenu: null,
+  data: null, lastJson: "", missed: false, paused: 0, holding: 0, selectAt: 0, renderedAt: 0, openMenu: null,
   view: new URLSearchParams(location.search).get("view") || pref("sb-view", "projects"),
   area: pref("sb-area", "all"),
   projectFilter: new Set(readList("sb-projects")),
@@ -106,8 +106,11 @@ function showUpdated() {
   el.classList.toggle("late", Date.now() / 1000 - S.data.generated_at > LATE_AFTER_S);
 }
 
+// A redraw skipped during a hold is owed: it happens as soon as the hold ends.
 function render() {
-  if (!S.data || onHold()) return;
+  if (!S.data) return;
+  if (onHold()) { S.missed = true; return; }
+  S.missed = false;
   S.renderedAt = Date.now();
   renderHeader();
   let html = S.data.error ? `<div class="err">${esc(S.data.error)}</div>` : "";
@@ -124,7 +127,7 @@ async function poll() {
     checkFinished(S.data);
     // Redraw only when something real changed (the timestamp changes every poll), or once a minute for the ages.
     const key = txt.replace(/"generated_at": [0-9.]+/, "");
-    if (key !== S.lastJson || Date.now() - S.renderedAt > REDRAW_AGES_MS) { S.lastJson = key; render(); }
+    if (key !== S.lastJson || S.missed || Date.now() - S.renderedAt > REDRAW_AGES_MS) { S.lastJson = key; render(); }
     else showUpdated();
   } catch (e) {
     S.lastJson = "";
