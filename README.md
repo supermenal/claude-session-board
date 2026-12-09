@@ -35,15 +35,15 @@ You need a Mac, **Claude Code** in the terminal, **iTerm2** and **Google Chrome*
 
 **Easiest: let Claude do it.** Open Claude Code in iTerm and paste:
 
-> Install the Claude Code Session Board from https://gitlab.archipel-web.com/acquisition/claude-session-board : clone it into ~/claude-session-board, run ./install.sh and tell me what it says.
+> Install the Claude Code Session Board from https://github.com/supermenal/claude-session-board : clone it into ~/claude-session-board, run ./install.sh and tell me what it says.
 
-(If cloning asks for a login, download the ZIP from that page instead, unzip it into your
-home folder as `claude-session-board`, and ask Claude to run `./install.sh` in it.)
+(If your Mac says git is missing, open that page, click Code, then Download ZIP. Unzip it into
+your home folder as `claude-session-board` and ask Claude to run `./install.sh` in it.)
 
 **Or by hand**, in iTerm:
 
 ```
-git clone https://gitlab.archipel-web.com/acquisition/claude-session-board.git ~/claude-session-board
+git clone https://github.com/supermenal/claude-session-board.git ~/claude-session-board
 ~/claude-session-board/install.sh
 ```
 
